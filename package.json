@@ -1,0 +1,39 @@
+{
+  "name": "bramwell-check",
+  "version": "0.2.0",
+  "description": "Zero-dependency apples-to-apples AI visibility report checker CLI and GitHub Action.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "bramwell-check": "./bin/bramwell-check.mjs"
+  },
+  "exports": {
+    ".": "./lib/report-checker.mjs"
+  },
+  "files": [
+    "bin/",
+    "lib/",
+    "action.yml",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/report-checker.test.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Bramwell-Inc/bramwell-check.git"
+  },
+  "homepage": "https://bramwell.ai/check/",
+  "keywords": [
+    "ai-visibility",
+    "answer-engines",
+    "reconciliation",
+    "drift",
+    "github-action",
+    "cli"
+  ]
+}

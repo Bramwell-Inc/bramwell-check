@@ -1,0 +1,48 @@
+name: "Bramwell AI Visibility Check"
+description: "Separate matched apples-to-apples AI visibility movement from model/route metadata changes, prompt turnover, sampling noise, and external engine events in CI."
+inputs:
+  file:
+    description: "Path to a combined two-period CSV or JSON export"
+    required: false
+  before:
+    description: "Path to Period A (before) CSV/JSON export"
+    required: false
+  after:
+    description: "Path to Period B (after) CSV/JSON export"
+    required: false
+  engine-events:
+    description: "Optional local JSON file of external engine_events"
+    required: false
+    default: ""
+  fail-on-real-drop:
+    description: "Fail the workflow only if matched apples-to-apples visibility drops by at least this many percentage points"
+    required: false
+    default: ""
+  markdown-out:
+    description: "Optional file path to write the reconciliation Markdown memo"
+    required: false
+    default: ""
+runs:
+  using: "composite"
+  steps:
+    - name: Run bramwell-check
+      shell: bash
+      run: |
+        ARGS=()
+        if [ -n "${{ inputs.file }}" ]; then
+          ARGS+=(--file "${{ inputs.file }}")
+        elif [ -n "${{ inputs.before }}" ] && [ -n "${{ inputs.after }}" ]; then
+          ARGS+=(--before "${{ inputs.before }}" --after "${{ inputs.after }}")
+        else
+          ARGS+=(--sample)
+        fi
+        if [ -n "${{ inputs.engine-events }}" ]; then
+          ARGS+=(--engine-events "${{ inputs.engine-events }}")
+        fi
+        if [ -n "${{ inputs.fail-on-real-drop }}" ]; then
+          ARGS+=(--fail-on-real-drop "${{ inputs.fail-on-real-drop }}")
+        fi
+        if [ -n "${{ inputs.markdown-out }}" ]; then
+          ARGS+=(--markdown "${{ inputs.markdown-out }}")
+        fi
+        node "${{ github.action_path }}/bin/bramwell-check.mjs" "${ARGS[@]}"
