@@ -133,26 +133,70 @@ if (asJson) {
   );
 } else {
   const sign = (n) => (n === null ? "n/a" : `${n > 0 ? "+" : ""}${n} pts`);
+  const signPos = (n) => (n === null ? "n/a" : `${n > 0 ? "+" : ""}${n} pos`);
+  const rate = (n) => (n === null ? "unknown" : `${n}%`);
+  const rank = (n) => (n === null ? "unknown" : `#${n}`);
+  const metricName =
+    result.primaryMetric === "citation"
+      ? "citation share (mention column absent — mention held)"
+      : result.primaryMetric === "rank"
+        ? "rank (lower is better; mention column absent — mention held)"
+        : "mention share";
+
   console.log(
     `bramwell-check v${REPORT_CHECKER_VERSION} — ${result.vendor.toUpperCase()} (${result.periodALabel} -> ${result.periodBLabel})`,
   );
+  console.log(`Metric:  ${metricName}`);
   console.log(`Verdict: ${result.verdictHeadline}`);
-  console.log(
-    `  Raw headline delta:       ${sign(result.rawDeltaPts)} (${result.rawRateA}% -> ${result.rawRateB}%)`,
-  );
-  console.log(
-    `  Matched apples-to-apples: ${sign(result.matchedDeltaPts)} (${result.matchedRateA ?? "n/a"}% -> ${result.matchedRateB ?? "n/a"}%)`,
-  );
+  console.log(`  ${result.verdictDetail}`);
+  if (result.primaryMetric === "rank") {
+    const r = result.metrics.rank;
+    console.log(
+      `  Raw headline mean rank:   ${signPos(r.rawMeanDelta)} (${rank(r.rawMeanA)} -> ${rank(r.rawMeanB)}; median ${rank(r.rawMedianA)} -> ${rank(r.rawMedianB)})`,
+    );
+    console.log(
+      `  Matched apples-to-apples: ${signPos(r.matchedMeanDelta)} (${rank(r.matchedMeanA)} -> ${rank(r.matchedMeanB)}; median ${rank(r.matchedMedianA)} -> ${rank(r.matchedMedianB)})`,
+    );
+  } else {
+    const label = result.primaryMetric === "citation" ? "citation" : "headline";
+    console.log(
+      `  Raw ${label} delta:       ${sign(result.rawDeltaPts)} (${rate(result.rawRateA)} -> ${rate(result.rawRateB)})`,
+    );
+    console.log(
+      `  Matched apples-to-apples: ${sign(result.matchedDeltaPts)} (${rate(result.matchedRateA)} -> ${rate(result.matchedRateB)})`,
+    );
+  }
+  if (result.primaryMetric !== "citation" && result.metrics.citation.present) {
+    const c = result.metrics.citation;
+    console.log(
+      `  Citation share (separate): raw ${sign(c.rawDeltaPts)} (${rate(c.rawRateA)} -> ${rate(c.rawRateB)}); matched ${sign(c.matchedDeltaPts)} (${rate(c.matchedRateA)} -> ${rate(c.matchedRateB)}, n=${c.matchedCount})`,
+    );
+  }
+  if (result.primaryMetric !== "rank" && result.metrics.rank.present) {
+    const r = result.metrics.rank;
+    console.log(
+      `  Rank (separate, lower=better): raw ${signPos(r.rawMeanDelta)} (${rank(r.rawMeanA)} -> ${rank(r.rawMeanB)}); matched ${signPos(r.matchedMeanDelta)} (${rank(r.matchedMeanA)} -> ${rank(r.matchedMeanB)}, n=${r.matchedCount})`,
+    );
+  }
   console.log(
     `  95% sampling noise band:  ${
       result.noiseBand.halfWidthPts !== null
         ? `+/-${result.noiseBand.halfWidthPts.toFixed(1)} pts (${result.noiseBand.withinNoiseBand ? "inside" : "outside"} band)`
-        : "n/a"
+        : `n/a (${result.noiseBand.summary})`
     }`,
   );
   console.log(
-    `  Comparable coverage:      ${result.comparableCoveragePct}% (${result.matchedCount} matched, ${result.driftAffectedCount} route/model drift, ${result.panelTurnoverCount} swaps)`,
+    `  Comparable coverage:      ${result.comparableCoveragePct}% (${result.matchedCount} matched, ${result.driftAffectedCount} route/model drift, ${result.provenanceUnknownCount} unknown provenance, ${result.metricUnknownCount} unknown metric, ${result.panelTurnoverCount} swaps)`,
   );
+  if (result.repeatedCellCount > 0) {
+    const repeatedMetric =
+      result.primaryMetric === "citation"
+        ? "citation share"
+        : result.primaryMetric === "rank"
+          ? "mean rank"
+          : "mention share";
+    console.log(`  Cells with repeated runs: ${result.repeatedCellCount} (${repeatedMetric} across all runs)`);
+  }
   if (result.matchedEngineEvents.length > 0) {
     console.log(
       `  External engine events:   ${result.matchedEngineEvents
