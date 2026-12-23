@@ -1,5 +1,8 @@
 name: "Bramwell AI Visibility Check"
-description: "Separate matched apples-to-apples AI visibility movement from model/route metadata changes, prompt turnover, sampling noise, and external engine events in CI."
+description: "Compare AI visibility exports in CI: separate real brand shifts from model drift, prompt turnover & noise."
+branding:
+  icon: "check-circle"
+  color: "gray-dark"
 inputs:
   file:
     description: "Path to a combined two-period CSV or JSON export"
