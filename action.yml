@@ -17,6 +17,10 @@ inputs:
     description: "Optional local JSON file of external engine_events"
     required: false
     default: ""
+  live-engine-events:
+    description: "Opt in to fetch Bramwell's live signed Engine Change Log instead of the bundled snapshot"
+    required: false
+    default: "false"
   fail-on-real-drop:
     description: "Fail the workflow only if matched apples-to-apples visibility drops by at least this many percentage points"
     required: false
@@ -41,6 +45,9 @@ runs:
         fi
         if [ -n "${{ inputs.engine-events }}" ]; then
           ARGS+=(--engine-events "${{ inputs.engine-events }}")
+        fi
+        if [ "${{ inputs.live-engine-events }}" = "true" ]; then
+          ARGS+=(--live-engine-events)
         fi
         if [ -n "${{ inputs.fail-on-real-drop }}" ]; then
           ARGS+=(--fail-on-real-drop "${{ inputs.fail-on-real-drop }}")

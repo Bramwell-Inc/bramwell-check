@@ -1,6 +1,6 @@
 {
   "name": "bramwell-check",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Zero-dependency apples-to-apples AI visibility report checker CLI and GitHub Action.",
   "license": "MIT",
   "type": "module",
@@ -11,7 +11,8 @@
     "bramwell-check": "./bin/bramwell-check.mjs"
   },
   "exports": {
-    ".": "./lib/report-checker.mjs"
+    ".": "./lib/report-checker.mjs",
+    "./live-engine-events": "./lib/live-engine-events.mjs"
   },
   "files": [
     "bin/",
